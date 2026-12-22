@@ -105,6 +105,8 @@ We then changed to raw signals, because a 1D CNN learns from the order of readin
 | 25 | Tried few-shot learning with 1% to 25% of watch labels |
 | 26 | Compared all models, measured size and speed, and saved the results |
 
+I have uploaded the .ipynb file, where I have ran all these steps and trained the model.
+
 ## Method
 
 The models come from the notebook `smartphone-to-smartwatch-activity-recognition.ipynb`.
