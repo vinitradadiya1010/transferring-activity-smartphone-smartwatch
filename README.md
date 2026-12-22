@@ -55,7 +55,7 @@ python -m uvicorn app:app --reload
 
 Open http://127.0.0.1:8000. Keep the terminal open while using the app.
 
-## Deploy on Render
+## Deployed on Render
 
 | Setting | Value |
 |---|---|
@@ -76,7 +76,7 @@ Set **Root Directory** to the folder containing `app.py` if it is not at the top
 
 ## What we did, step by step
 
-### Exploring the data (precomputed ARFF features)
+### Exploring the data
 
 | Step | What was done |
 |---|---|
