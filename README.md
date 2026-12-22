@@ -167,3 +167,24 @@ The earlier steps explore the dataset's precomputed ARFF features. The final mod
 ## Dataset
 
 Weiss, G. (2019). *WISDM Smartphone and Smartwatch Activity and Biometrics Dataset*. UCI Machine Learning Repository. https://doi.org/10.24432/C5HK59
+
+## Insturctions to run the app 
+
+Requirements: Python 3.12, an internet connection and a web browser.
+
+1. Download the repository (**Code → Download ZIP**) and extract it.
+2. Open a terminal in the folder that contains `app.py`.
+3. Install the packages:
+
+   ```
+   python -m pip install -r requirements.txt
+   ```
+
+4. Start the app:
+
+   ```
+   python -m uvicorn app:app --reload
+   ```
+
+5. Open http://127.0.0.1:8000.
+6. On **Predict**, upload a raw WISDM accelerometer `.txt` file, choose a model and click **Predict**.
