@@ -2,9 +2,6 @@
 
 A project on transferring human activity recognition from a smartphone to a smartwatch, with a web app to try the trained models. It uses the WISDM dataset (18 activities, 51 participants, 20 Hz).
 
-- **Live demo:** `https://YOUR-SERVICE.onrender.com`
-- **DOI:** `https://doi.org/10.5281/zenodo.XXXXXXX`
-
 On Render's free plan the app sleeps when idle, so the first visit can take about a minute.
 
 ## How the frontend and backend connect
