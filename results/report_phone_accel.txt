@@ -1,0 +1,24 @@
+                 precision    recall  f1-score   support
+
+        Walking      0.803     0.692     0.743       201
+        Jogging      0.980     0.985     0.983       201
+         Stairs      0.697     0.805     0.747       174
+        Sitting      0.000     0.000     0.000       175
+       Standing      0.363     0.684     0.474       174
+         Typing      0.172     0.098     0.125       174
+ Brushing teeth      0.810     0.098     0.174       174
+    Eating soup      0.000     0.000     0.000       174
+   Eating chips      0.068     0.038     0.049       130
+   Eating pasta      0.059     0.075     0.066       174
+       Drinking      0.110     0.697     0.190       175
+Eating sandwich      0.012     0.005     0.007       202
+        Kicking      0.664     0.743     0.701       202
+          Catch      0.508     0.470     0.488       202
+      Dribbling      0.625     0.448     0.522       201
+        Writing      0.000     0.000     0.000       174
+       Clapping      0.562     0.103     0.174       175
+Folding clothes      0.261     0.132     0.176       174
+
+       accuracy                          0.352      3256
+      macro avg      0.372     0.337     0.312      3256
+   weighted avg      0.387     0.352     0.329      3256

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch activity recognition</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#152536;--paper:#f3f6f8;--line:#d3dde4;--teal:#08766e;--miss:#b4432f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 Sora,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+#root{display:flex;min-height:100vh}
+nav{width:210px;background:var(--ink);padding:24px 12px;flex:none}
+nav button{display:block;width:100%;text-align:left;background:none;color:#fff;border:0;padding:10px 12px}
+nav button.on{background:var(--teal)}
+main{flex:1;padding:32px;min-width:0}
+button,select,input{font:inherit;cursor:pointer}
+.go{background:var(--teal);color:#fff;border:0;padding:8px 18px}
+.strip{display:flex;height:56px;margin:8px 0 4px}
+.strip span{flex:1;min-width:1px}
+.secs{width:90px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;background:#fff;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:7px 12px;text-align:left}
+.miss{color:var(--miss)}
+img{max-width:100%;display:block;margin-bottom:24px;background:#fff}
+@media(max-width:640px){#root{display:block}nav{width:auto}main{padding:16px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const h = React.createElement, {useState, useEffect} = React;
+const ACTIVITIES = ["Walking", "Jogging", "Stairs", "Sitting", "Standing", "Typing",
+  "Brushing teeth", "Eating soup", "Eating chips", "Eating pasta", "Drinking",
+  "Eating sandwich", "Kicking", "Catch", "Dribbling", "Writing", "Clapping", "Folding clothes"];
+const LETTERS = "ABCDEFGHIJKLMOPQRS";
+const colour = name => {
+  let n = 0; for (const c of name) n = (n * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${n} 55% 48%)`;
+};
+const table = (head, rows) => h("div", {className: "scroll"}, h("table", null,
+  h("thead", null, h("tr", null, head.map((c, i) => h("th", {key: i}, c)))),
+  h("tbody", null, rows.map((r, i) => h("tr", {key: i, className: r.miss ? "miss" : ""},
+    r.cells.map((c, j) => h("td", {key: j}, c)))))));
+
+function Predict() {
+  const [file, setFile] = useState(null), [model, setModel] = useState("watch_scratch");
+  const [activity, setActivity] = useState(""), [seconds, setSeconds] = useState("");
+  const [data, setData] = useState(null), [msg, setMsg] = useState("");
+  async function run() {
+    if (!file) return setMsg("Choose a sensor file first.");
+    if (seconds && !(Number.isInteger(+seconds) && +seconds >= 10))
+      return setMsg("Enter a whole number of seconds, 10 or more, or leave it empty.");
+    setMsg("Predicting…"); setData(null);
+    const body = new FormData(); body.append("file", file); body.append("model", model);
+    if (activity) body.append("activity", activity);
+    if (seconds) body.append("seconds", Number(seconds));
+    try {
+      const res = await fetch("/api/predict", {method: "POST", body});
+      const json = await res.json();
+      if (!res.ok) return setMsg(json.detail);
+      setData(json); setMsg("");
+    } catch { setMsg("Prediction failed. Check the terminal running the server."); }
+  }
+  return h("div", null,
+    h("h1", null, "Predict activities"),
+    h("p", null, "Upload a raw WISDM accelerometer file. Each 10 seconds gets one prediction."),
+    h("p", null,
+      h("input", {type: "file", accept: ".txt", onChange: e => setFile(e.target.files[0])}), " ",
+      h("select", {value: model, onChange: e => setModel(e.target.value), "aria-label": "Model"},
+        [["watch_scratch", "Watch CNN"], ["transfer_finetune", "Transfer, fine-tuned"],
+         ["coral_adapted", "CORAL adapted"], ["phone_cnn", "Phone CNN"]]
+          .map(([v, t]) => h("option", {key: v, value: v}, t))), " ",
+      h("select", {value: activity, onChange: e => setActivity(e.target.value), "aria-label": "Activity"},
+        h("option", {value: ""}, "All activities"),
+        ACTIVITIES.map((t, i) => h("option", {key: t, value: LETTERS[i]}, t))), " ",
+      h("label", null, "Seconds ",
+        h("input", {type: "number", min: 10, step: 10, placeholder: "All", value: seconds,
+          className: "secs", onChange: e => setSeconds(e.target.value)})), " ",
+      h("button", {className: "go", onClick: run}, "Predict")),
+    h("p", {role: "status"}, msg),
+    data && h("div", null,
+      h("h2", null, "Activity timeline"),
+      h("div", {className: "strip"}, data.windows.map((w, i) =>
+        h("span", {key: i, title: w.predicted, style: {background: colour(w.predicted)}}))),
+      h("p", null, [...new Set(data.windows.map(w => w.predicted))].map(n =>
+        h("span", {key: n, style: {marginRight: 16, whiteSpace: "nowrap"}},
+          h("b", {style: {color: colour(n)}}, "■ "), n))),
+      data.accuracy !== null && h("p", null,
+        `Accuracy on this file: ${(data.accuracy * 100).toFixed(1)}%`),
+      table(["Start", "Predicted", "Actual", "Confidence"], data.windows.map((w, i) => ({
+        miss: w.actual && w.actual !== w.predicted,
+        cells: [`${i * 10} s`, w.predicted, w.actual || "Unknown",
+                `${(w.confidence * 100).toFixed(0)}%`]})))));
+}
+
+function Performance() {
+  const [rows, setRows] = useState(null), [msg, setMsg] = useState("Loading results…");
+  useEffect(() => {
+    fetch("/api/results").then(async r => {
+      const j = await r.json(); r.ok ? (setRows(j), setMsg("")) : setMsg(j.detail);
+    }).catch(() => setMsg("Could not reach the server."));
+  }, []);
+  return h("div", null, h("h1", null, "Model performance"), h("p", null, msg),
+    rows && table(["Test case", ...rows[0].slice(1)], rows.slice(1).map(r => ({
+      cells: [r[0], ...r.slice(1).map(v => (+v).toFixed(3))]}))),
+    ["final_comparison", "few_shot", "domain_adaptation", "confusion_watch_scratch",
+     "confusion_transfer_finetune"].map(n =>
+      h("img", {key: n, src: `/results/${n}.png`, alt: n.replaceAll("_", " ")})));
+}
+
+function About() {
+  return h("div", null, h("h1", null, "About this project"),
+    h("p", null, "Smartphone-to-smartwatch human activity recognition with a 1D CNN, transfer learning and domain adaptation."),
+    h("p", null, "Dataset: WISDM, 18 activities, 20 readings per second. Training, validation and test sets use different participants."),
+    h("p", null, "Predictions can be wrong, especially between the eating activities and standing."));
+}
+
+const PAGES = {"Predict": Predict, "Performance": Performance, "About": About};
+function App() {
+  const [page, setPage] = useState("Predict");
+  return h(React.Fragment, null,
+    h("nav", null, Object.keys(PAGES).map(p => h("button",
+      {key: p, className: p === page ? "on" : "", onClick: () => setPage(p)}, p))),
+    h("main", null, h(PAGES[page])));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
