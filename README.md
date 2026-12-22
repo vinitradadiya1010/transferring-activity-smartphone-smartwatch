@@ -44,17 +44,6 @@ results/
 smartphone-to-smartwatch-activity-recognition.ipynb
 ```
 
-## Run on your computer
-
-You need Python 3.12. In the folder that contains `app.py`:
-
-```
-python -m pip install -r requirements.txt
-python -m uvicorn app:app --reload
-```
-
-Open http://127.0.0.1:8000. Keep the terminal open while using the app.
-
 ## Deployed on Render
 
 | Setting | Value |
