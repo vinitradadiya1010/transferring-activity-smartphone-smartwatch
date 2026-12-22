@@ -188,3 +188,7 @@ Requirements: Python 3.12, an internet connection and a web browser.
 
 5. Open http://127.0.0.1:8000.
 6. On **Predict**, upload a raw WISDM accelerometer `.txt` file, choose a model and click **Predict**.
+
+OR 
+
+We can directly run on the render app link provided, just we need to provide the data file.
