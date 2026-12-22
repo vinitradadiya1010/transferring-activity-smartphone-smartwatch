@@ -5,7 +5,7 @@ A project on transferring human activity recognition from a smartphone to a smar
 On Render's free plan the app sleeps when idle, so the first visit can take about a minute.
 
 
-Live App Link : https://transferring-activity-smatphone.onrender.com/
+Live App Link : https://transferring-activity-smatphone.onrender.com/        
 Kaggle Notebook Link : https://www.kaggle.com/code/vinitradadiya/smartphone-to-smartwatch-activity-recognition-11
 
 ## How the frontend and backend connect
